@@ -71,15 +71,17 @@ impl<R: Read> Read for Capped<R> {
     }
 }
 
-/// Decompresses a gzip or zstd database with a hard size limit.
+/// Decompresses a gzip, zstd or xz database with a hard size limit.
 pub fn unpack(data: &[u8]) -> Result<impl Read + '_, String> {
     let inner: Box<dyn Read + '_> = if data.starts_with(&[0x1f, 0x8b]) {
         Box::new(flate2::read::GzDecoder::new(data))
     } else if data.starts_with(&[0x28, 0xb5, 0x2f, 0xfd]) {
         let decoder = ruzstd::decoding::StreamingDecoder::new(data).map_err(|e| e.to_string())?;
         Box::new(decoder)
+    } else if data.starts_with(&super::database::XZ_MAGIC) {
+        Box::new(super::database::xz(data))
     } else {
-        return Err("not a gzip or zstd database".into());
+        return Err("not a gzip, zstd or xz database".into());
     };
     Ok(Capped {
         inner,
@@ -510,5 +512,16 @@ mod tests {
         let d = diff(&reference, &mirror);
         assert_eq!((d.outdated.len(), d.missing.len()), (1, 1));
         assert_eq!(d.lag_ratio(), 1.0);
+    }
+
+    #[test]
+    fn unpack_reads_xz_and_still_refuses_junk() {
+        let mut out = Vec::new();
+        unpack(include_bytes!("testdata/sample.db.xz").as_slice())
+            .unwrap()
+            .read_to_end(&mut out)
+            .unwrap();
+        assert!(out.windows(7).any(|w| w == b"p0-1/de"));
+        assert!(unpack(b"<html>nope</html>").is_err());
     }
 }

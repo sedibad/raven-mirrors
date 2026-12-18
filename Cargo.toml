@@ -1,12 +1,12 @@
 [package]
 name = "raven-mirrors"
-version = "0.3.3"
+version = "0.3.4"
 edition = "2024"
 rust-version = "1.100"
 description = "Fast, verified mirror ranking for Arch-based distros and OpenBSD"
 license = "MIT"
 readme = "README.md"
-repository = "https://github.com/sedibad/REPO_NAAM"
+repository = "https://github.com/sedibad/raven-mirrors"
 keywords = ["arch-linux", "mirrors", "pacman", "mirrorlist", "blackarch"]
 categories = ["command-line-utilities"]
 exclude = ["target/", ".github/"]
@@ -29,6 +29,7 @@ rustix = { version = "1.1.6", features = ["process"] }
 toml = "1.2.3"
 clap_complete = "4.6.12"
 clap_mangen = "0.3.4"
+lzma-rust2 = { version = "0.26.1", default-features = false, features = ["std", "xz"] }
 
 [lints.rust]
 unsafe_code = "forbid"
