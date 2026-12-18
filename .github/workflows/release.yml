@@ -1,0 +1,33 @@
+name: release
+
+# Builds the Linux binary when a version tag such as v0.3.4 is pushed
+# and attaches it to the GitHub release of that tag.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  binary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust toolchain
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo build --release --locked
+      - name: Package
+        run: |
+          name="raven-mirrors-${GITHUB_REF_NAME}-linux-x86_64"
+          mkdir "$name"
+          cp target/release/raven-mirrors LICENSE README.md "$name/"
+          tar czf "$name.tar.gz" "$name"
+          sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --generate-notes --prerelease
+          gh release upload "$GITHUB_REF_NAME" raven-mirrors-*.tar.gz raven-mirrors-*.sha256 --clobber
