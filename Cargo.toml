@@ -1,0 +1,51 @@
+[package]
+name = "raven-mirrors"
+version = "0.3.3"
+edition = "2024"
+rust-version = "1.100"
+description = "Fast, verified mirror ranking for Arch-based distros and OpenBSD"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/sedibad/REPO_NAAM"
+keywords = ["arch-linux", "mirrors", "pacman", "mirrorlist", "blackarch"]
+categories = ["command-line-utilities"]
+exclude = ["target/", ".github/"]
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive", "env"] }
+tokio = { version = "1.54.2", features = ["rt-multi-thread", "sync", "time", "macros", "net", "io-util"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "http2", "system-proxy"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+url = "2.5.9"
+thiserror = "2.0.21"
+fastrand = "2.5.0"
+httpdate = "1.0.4"
+flate2 = "1.1.11"
+ruzstd = "0.9.1"
+tar = { version = "0.4.47", default-features = false }
+tempfile = "3.27.0"
+rustix = { version = "1.1.6", features = ["process"] }
+toml = "1.2.3"
+clap_complete = "4.6.12"
+clap_mangen = "0.3.4"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+overflow-checks = true
+panic = "abort"
+
+[dev-dependencies]
+flate2 = "1.1.11"
+tar = { version = "0.4.47", default-features = false }
+tempfile = "3.27.0"

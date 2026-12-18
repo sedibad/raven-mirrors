@@ -1,0 +1,249 @@
+# code	name	latitude	longitude	aliases (comma separated)
+# Our own table: ISO 3166-1 codes, English names, and one point per country
+# (a capital or main network hub, degrees). Distances are computed from it at build time.
+AD	Andorra	42.5	1.5	
+AE	United Arab Emirates	24.5	54.4	UAE,Emirates
+AF	Afghanistan	34.5	69.2	
+AG	Antigua and Barbuda	17.1	-61.8	Antigua
+AI	Anguilla	18.2	-63.1	
+AL	Albania	41.3	19.8	
+AM	Armenia	40.2	44.5	
+AO	Angola	-8.8	13.2	
+AR	Argentina	-34.6	-58.4	
+AS	American Samoa	-14.3	-170.7	
+AT	Austria	48.2	16.4	Österreich,Osterreich
+AU	Australia	-33.9	151.2	
+AW	Aruba	12.5	-70.0	
+AX	Åland Islands	60.1	19.9	Aland Islands,Aland
+AZ	Azerbaijan	40.4	49.9	
+BA	Bosnia and Herzegovina	43.9	18.4	Bosnia,Bosnia Herzegovina
+BB	Barbados	13.1	-59.6	
+BD	Bangladesh	23.8	90.4	
+BE	Belgium	50.8	4.4	Belgie,Belgique
+BF	Burkina Faso	12.4	-1.5	
+BG	Bulgaria	42.7	23.3	
+BH	Bahrain	26.2	50.6	
+BI	Burundi	-3.4	29.4	
+BJ	Benin	6.5	2.6	
+BL	Saint Barthélemy	17.9	-62.8	Saint Barthelemy
+BM	Bermuda	32.3	-64.8	
+BN	Brunei	4.9	114.9	Brunei Darussalam
+BO	Bolivia	-16.5	-68.1	Plurinational State of Bolivia
+BQ	Bonaire, Sint Eustatius and Saba	12.2	-68.3	Caribbean Netherlands
+BR	Brazil	-23.5	-46.6	Brasil
+BS	Bahamas	25.0	-77.4	The Bahamas
+BT	Bhutan	27.5	89.6	
+BW	Botswana	-24.7	25.9	
+BY	Belarus	53.9	27.6	
+BZ	Belize	17.3	-88.8	
+CA	Canada	43.7	-79.4	
+CC	Cocos (Keeling) Islands	-12.2	96.8	Cocos Islands,Keeling Islands
+CD	DR Congo	-4.3	15.3	Democratic Republic of the Congo,Congo-Kinshasa,DRC
+CF	Central African Republic	4.4	18.6	
+CG	Congo	-4.3	15.25	Republic of the Congo,Congo-Brazzaville
+CH	Switzerland	46.9	7.4	Schweiz,Suisse,Svizzera
+CI	Côte d'Ivoire	5.3	-4.0	Cote d'Ivoire,Ivory Coast
+CK	Cook Islands	-21.2	-159.8	
+CL	Chile	-33.4	-70.7	
+CM	Cameroon	3.9	11.5	
+CN	China	39.9	116.4	People's Republic of China,PRC,Mainland China
+CO	Colombia	4.7	-74.1	
+CR	Costa Rica	9.9	-84.1	
+CU	Cuba	23.1	-82.4	
+CV	Cabo Verde	14.9	-23.5	Cape Verde
+CW	Curaçao	12.1	-68.9	Curacao
+CX	Christmas Island	-10.5	105.7	
+CY	Cyprus	35.2	33.4	
+CZ	Czechia	50.1	14.4	Czech Republic,Ceska Republika
+DE	Germany	52.5	13.4	Deutschland
+DJ	Djibouti	11.6	43.1	
+DK	Denmark	55.7	12.6	Danmark
+DM	Dominica	15.3	-61.4	
+DO	Dominican Republic	18.5	-69.9	
+DZ	Algeria	36.8	3.1	
+EC	Ecuador	-0.2	-78.5	
+EE	Estonia	59.4	24.7	
+EG	Egypt	30.0	31.2	
+EH	Western Sahara	27.1	-13.2	
+ER	Eritrea	15.3	38.9	
+ES	Spain	40.4	-3.7	Espana,España
+ET	Ethiopia	9.0	38.7	
+FI	Finland	60.2	24.9	Suomi
+FJ	Fiji	-18.1	178.4	
+FK	Falkland Islands	-51.7	-57.9	Falkland Islands (Malvinas),Malvinas
+FM	Micronesia	6.9	158.2	Federated States of Micronesia
+FO	Faroe Islands	62.0	-6.8	Faroes
+FR	France	48.9	2.4	
+GA	Gabon	0.4	9.5	
+GB	United Kingdom	51.5	-0.1	UK,U.K.,Britain,Great Britain,England
+GD	Grenada	12.1	-61.8	
+GE	Georgia	41.7	44.8	
+GF	French Guiana	4.9	-52.3	
+GG	Guernsey	49.5	-2.5	
+GH	Ghana	5.6	-0.2	
+GI	Gibraltar	36.1	-5.4	
+GL	Greenland	64.2	-51.7	
+GM	Gambia	13.5	-16.6	The Gambia
+GN	Guinea	9.5	-13.7	
+GP	Guadeloupe	16.2	-61.5	
+GQ	Equatorial Guinea	3.8	8.8	
+GR	Greece	38.0	23.7	
+GS	South Georgia and the South Sandwich Islands	-54.3	-36.5	South Georgia
+GT	Guatemala	14.6	-90.5	
+GU	Guam	13.5	144.8	
+GW	Guinea-Bissau	11.9	-15.6	Guinea Bissau
+GY	Guyana	6.8	-58.2	
+HK	Hong Kong	22.3	114.2	Hongkong
+HN	Honduras	14.1	-87.2	
+HR	Croatia	45.8	16.0	Hrvatska
+HT	Haiti	18.5	-72.3	
+HU	Hungary	47.5	19.1	Magyarorszag
+ID	Indonesia	-6.2	106.8	
+IE	Ireland	53.3	-6.3	Eire
+IL	Israel	31.8	35.2	
+IM	Isle of Man	54.2	-4.5	
+IN	India	28.6	77.2	
+IO	British Indian Ocean Territory	-7.3	72.4	
+IQ	Iraq	33.3	44.4	
+IR	Iran	35.7	51.4	Islamic Republic of Iran
+IS	Iceland	64.1	-21.9	
+IT	Italy	41.9	12.5	Italia
+JE	Jersey	49.2	-2.1	
+JM	Jamaica	18.0	-76.8	
+JO	Jordan	31.9	35.9	
+JP	Japan	35.7	139.7	Nippon
+KE	Kenya	-1.3	36.8	
+KG	Kyrgyzstan	42.9	74.6	
+KH	Cambodia	11.6	104.9	
+KI	Kiribati	1.4	173.0	
+KM	Comoros	-11.7	43.3	
+KN	Saint Kitts and Nevis	17.3	-62.7	
+KP	North Korea	39.0	125.8	DPRK,Korea North
+KR	South Korea	37.6	127.0	Korea,Republic of Korea,Korea South
+KW	Kuwait	29.4	48.0	
+KY	Cayman Islands	19.3	-81.4	
+KZ	Kazakhstan	51.2	71.4	
+LA	Laos	18.0	102.6	Lao People's Democratic Republic
+LB	Lebanon	33.9	35.5	
+LC	Saint Lucia	14.0	-61.0	
+LI	Liechtenstein	47.1	9.5	
+LK	Sri Lanka	6.9	79.9	
+LR	Liberia	6.3	-10.8	
+LS	Lesotho	-29.3	27.5	
+LT	Lithuania	54.7	25.3	
+LU	Luxembourg	49.6	6.1	
+LV	Latvia	56.9	24.1	
+LY	Libya	32.9	13.2	
+MA	Morocco	34.0	-6.8	
+MC	Monaco	43.7	7.4	
+MD	Moldova	47.0	28.9	Republic of Moldova
+ME	Montenegro	42.4	19.3	
+MF	Saint Martin	18.1	-63.1	
+MG	Madagascar	-18.9	47.5	
+MH	Marshall Islands	7.1	171.4	
+MK	North Macedonia	42.0	21.4	Macedonia
+ML	Mali	12.6	-8.0	
+MM	Myanmar	19.8	96.1	Burma
+MN	Mongolia	47.9	106.9	
+MO	Macao	22.2	113.5	Macau
+MP	Northern Mariana Islands	15.2	145.8	
+MQ	Martinique	14.6	-61.1	
+MR	Mauritania	18.1	-16.0	
+MS	Montserrat	16.7	-62.2	
+MT	Malta	35.9	14.5	
+MU	Mauritius	-20.2	57.5	
+MV	Maldives	4.2	73.5	
+MW	Malawi	-14.0	33.8	
+MX	Mexico	19.4	-99.1	
+MY	Malaysia	3.1	101.7	
+MZ	Mozambique	-26.0	32.6	
+NA	Namibia	-22.6	17.1	
+NC	New Caledonia	-22.3	166.5	
+NE	Niger	13.5	2.1	
+NF	Norfolk Island	-29.0	168.0	
+NG	Nigeria	9.1	7.5	
+NI	Nicaragua	12.1	-86.3	
+NL	Netherlands	52.4	4.9	Holland,The Netherlands,Nederland
+NO	Norway	59.9	10.8	Norge
+NP	Nepal	27.7	85.3	
+NR	Nauru	-0.5	166.9	
+NU	Niue	-19.1	-169.9	
+NZ	New Zealand	-41.3	174.8	Aotearoa
+OM	Oman	23.6	58.6	
+PA	Panama	9.0	-79.5	
+PE	Peru	-12.0	-77.0	
+PF	French Polynesia	-17.5	-149.6	
+PG	Papua New Guinea	-9.5	147.2	
+PH	Philippines	14.6	121.0	
+PK	Pakistan	33.7	73.0	
+PL	Poland	52.2	21.0	Polska
+PM	Saint Pierre and Miquelon	46.8	-56.2	
+PN	Pitcairn Islands	-25.1	-130.1	Pitcairn
+PR	Puerto Rico	18.5	-66.1	
+PS	Palestine	31.9	35.2	State of Palestine
+PT	Portugal	38.7	-9.1	
+PW	Palau	7.5	134.6	
+PY	Paraguay	-25.3	-57.6	
+QA	Qatar	25.3	51.5	
+RE	Réunion	-21.1	55.5	Reunion
+RO	Romania	44.4	26.1	
+RS	Serbia	44.8	20.5	
+RU	Russia	55.8	37.6	Russian Federation
+RW	Rwanda	-1.9	30.1	
+SA	Saudi Arabia	24.7	46.7	
+SB	Solomon Islands	-9.4	160.0	
+SC	Seychelles	-4.6	55.5	
+SD	Sudan	15.5	32.6	
+SE	Sweden	59.3	18.1	Sverige
+SG	Singapore	1.4	103.8	
+SH	Saint Helena	-15.9	-5.7	
+SI	Slovenia	46.1	14.5	
+SJ	Svalbard and Jan Mayen	78.2	15.6	Svalbard
+SK	Slovakia	48.1	17.1	Slovak Republic
+SL	Sierra Leone	8.5	-13.2	
+SM	San Marino	43.9	12.4	
+SN	Senegal	14.7	-17.4	
+SO	Somalia	2.0	45.3	
+SR	Suriname	5.9	-55.2	
+SS	South Sudan	4.9	31.6	
+ST	São Tomé and Príncipe	0.3	6.7	Sao Tome and Principe
+SV	El Salvador	13.7	-89.2	
+SX	Sint Maarten	18.0	-63.1	
+SY	Syria	33.5	36.3	Syrian Arab Republic
+SZ	Eswatini	-26.3	31.1	Swaziland
+TC	Turks and Caicos Islands	21.5	-71.1	
+TD	Chad	12.1	15.0	
+TF	French Southern Territories	-49.4	70.2	
+TG	Togo	6.1	1.2	
+TH	Thailand	13.8	100.5	
+TJ	Tajikistan	38.6	68.8	
+TK	Tokelau	-9.2	-171.8	
+TL	Timor-Leste	8.6	125.6	East Timor
+TM	Turkmenistan	38.0	58.4	
+TN	Tunisia	36.8	10.2	
+TO	Tonga	-21.1	-175.2	
+TR	Turkey	39.9	32.9	Türkiye,Turkiye
+TT	Trinidad and Tobago	10.7	-61.5	
+TV	Tuvalu	-8.5	179.2	
+TW	Taiwan	25.0	121.5	Republic of China,ROC
+TZ	Tanzania	-6.8	39.3	United Republic of Tanzania
+UA	Ukraine	50.5	30.5	
+UG	Uganda	0.3	32.6	
+US	United States	39.8	-98.6	USA,U.S.A.,U.S.,America,United States of America
+UY	Uruguay	-34.9	-56.2	
+UZ	Uzbekistan	41.3	69.2	
+VA	Vatican City	41.9	12.45	Holy See,Vatican
+VC	Saint Vincent and the Grenadines	13.2	-61.2	
+VE	Venezuela	10.5	-66.9	
+VG	British Virgin Islands	18.4	-64.6	
+VI	U.S. Virgin Islands	18.3	-64.9	US Virgin Islands
+VN	Vietnam	21.0	105.8	Viet Nam
+VU	Vanuatu	-17.7	168.3	
+WF	Wallis and Futuna	-13.3	-176.2	
+WS	Samoa	-13.8	-171.8	
+XK	Kosovo	42.7	21.2	
+YE	Yemen	15.4	44.2	
+YT	Mayotte	-12.8	45.2	
+ZA	South Africa	-26.2	28.0	
+ZM	Zambia	-15.4	28.3	
+ZW	Zimbabwe	-17.8	31.1	
