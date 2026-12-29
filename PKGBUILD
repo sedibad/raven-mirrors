@@ -1,6 +1,6 @@
 # Maintainer: sedi <badsedi123216@proton.me>
 pkgname=raven-mirrors
-pkgver=0.3.4
+pkgver=0.3.6
 pkgrel=1
 pkgdesc='Fast, verified mirror ranking for Arch Linux and BlackArch, written in safe Rust'
 arch=('x86_64')
@@ -10,7 +10,7 @@ depends=('gcc-libs')
 makedepends=('cargo')
 options=('!lto')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('62bbf6e3166594b17f2c0d8f26ddaaea1da3b90bf6a16cedb3c1a5925be7e66e')
+sha256sums=('0f241f7cc9b1ccc8ff05ae979f97131187e17917cc1a035c4c3b7c464db40d2a')
 
 prepare() {
   cd "$pkgname-$pkgver"
