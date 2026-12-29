@@ -1,6 +1,7 @@
 //! Reads the command line, then fills gaps from the configuration file.
 use crate::cli::Cli;
 use crate::config;
+use crate::profile::Profile;
 use clap::Parser;
 use std::ffi::OsString;
 
@@ -8,9 +9,37 @@ use std::ffi::OsString;
 pub fn parse() -> Cli {
     let raw: Vec<OsString> = std::env::args_os().collect();
     let first = Cli::parse_from(&raw);
-    if first.options.no_config {
+    let mut extra = if first.options.no_config {
+        Vec::new()
+    } else {
+        from_config(&first, &raw)
+    };
+    let env_set = |option: &str| std::env::var_os(config::env_name(option)).is_some();
+    let profile = profile_args(first.options.profile, &raw, &extra, &env_set);
+    extra.extend(profile);
+    if extra.is_empty() {
         return first;
     }
+    Cli::parse_from(merged(&raw, extra))
+}
+
+/// Profile settings for every option that nothing stronger has set.
+/// Order of authority: command line, environment, file, profile, built-in default.
+fn profile_args(
+    profile: Profile,
+    raw: &[OsString],
+    from_file: &[String],
+    env_set: &dyn Fn(&str) -> bool,
+) -> Vec<String> {
+    profile.args(&|option| {
+        on_command_line(raw, option)
+            || env_set(option)
+            || from_file.contains(&format!("--{option}"))
+    })
+}
+
+/// Arguments that stand for settings in the configuration file.
+fn from_config(first: &Cli, raw: &[OsString]) -> Vec<String> {
     let root = rustix::process::geteuid().is_root();
     let located = config::load_located(
         first.options.config.as_deref(),
@@ -26,11 +55,7 @@ pub fn parse() -> Cli {
     };
     config::set_history(config.history.params());
     let target = first.target.plan().map(|p| p.name);
-    let extra = extra_args(&config.overrides(target), &raw);
-    if extra.is_empty() {
-        return first;
-    }
-    Cli::parse_from(merged(&raw, extra))
+    extra_args(&config.overrides(target), raw)
 }
 
 fn on_command_line(raw: &[OsString], option: &str) -> bool {
@@ -70,6 +95,46 @@ mod tests {
         assert!(on_command_line(&raw, "eps"));
         assert!(on_command_line(&raw, "concurrency"));
         assert!(!on_command_line(&raw, "eps-checks"));
+    }
+
+    #[test]
+    fn each_stronger_source_beats_the_profile() {
+        let raw = os(&[
+            "raven-mirrors",
+            "--profile",
+            "weak",
+            "--concurrency=2",
+            "arch",
+        ]);
+        let from_file = vec!["--max-per-mirror".to_string(), "5000".to_string()];
+        let env_set = |option: &str| option == "per-mirror-timeout";
+        let args = profile_args(Profile::Weak, &raw, &from_file, &env_set);
+        for taken in ["--concurrency", "--max-per-mirror", "--per-mirror-timeout"] {
+            assert!(!args.iter().any(|a| a == taken), "{taken} was overridden");
+        }
+        let at = args.iter().position(|a| a == "--min-per-mirror");
+        assert_eq!(
+            at.and_then(|i| args.get(i + 1)).map(String::as_str),
+            Some("2500")
+        );
+    }
+
+    #[test]
+    fn the_merged_command_line_parses_with_profile_values() {
+        let raw = os(&[
+            "raven-mirrors",
+            "--profile",
+            "vpn",
+            "--concurrency",
+            "3",
+            "arch",
+        ]);
+        let extra = profile_args(Profile::Vpn, &raw, &[], &|_| false);
+        let cli = Cli::parse_from(merged(&raw, extra));
+        assert_eq!(cli.options.concurrency, 3);
+        assert_eq!(cli.options.concurrency_for_unlabeled, 12);
+        assert_eq!(cli.options.per_mirror_timeout, 8000);
+        assert_eq!(cli.options.profile, Profile::Vpn);
     }
 
     #[test]

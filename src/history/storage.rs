@@ -87,6 +87,18 @@ pub fn load(path: Option<&Path>, params: Params) -> Store {
     let mut store = Store::with_params(params);
     let Some(path) = path else { return store };
     store.path = Some(path.to_path_buf());
+    // A history that another user could have written must not steer a run as root.
+    let as_root = crate::trust::running_as_root();
+    if as_root
+        && path.symlink_metadata().is_ok()
+        && crate::trust::trusted_path(path, false, true).is_none()
+    {
+        store.notices.push(format!(
+            "history {} ignored: not a plain file owned by root with no group or world write",
+            path.display()
+        ));
+        return store;
+    }
     match read_limited(path) {
         Ok(None) => {}
         Ok(Some(text)) => match migrate::parse(&text, FORMAT_VERSION) {

@@ -62,25 +62,20 @@ impl Mirror {
 }
 
 /// The part of a host name one organisation controls: `eu.cdn.example.org` gives
-/// `example.org`, `a.sjtug.sjtu.edu.cn` gives `sjtu.edu.cn`. A small rule of thumb
-/// instead of the full public suffix list, enough to tell operators apart.
+/// `example.org`, `a.sjtug.sjtu.edu.cn` gives `sjtu.edu.cn`. It follows the public
+/// suffix list, so tenants of a shared service stay apart (`a.github.io` and
+/// `b.github.io` are two parties) and `wide.ad.jp` is not lumped in with every
+/// other `.ad.jp` site. An IP address stands for itself.
 pub fn registrable_domain(host: &str) -> String {
     let host = host.trim_end_matches('.').to_ascii_lowercase();
-    let labels: Vec<&str> = host.split('.').collect();
-    let n = labels.len();
-    if n <= 2 {
+    let bare = host.trim_start_matches('[').trim_end_matches(']');
+    if bare.parse::<std::net::IpAddr>().is_ok() {
         return host;
     }
-    let second_level = matches!(
-        labels[n - 2],
-        "co" | "com" | "org" | "net" | "edu" | "ac" | "gov" | "ne" | "or" | "go" | "gr"
-    );
-    let keep = if labels[n - 1].len() == 2 && second_level && n >= 3 {
-        3
-    } else {
-        2
-    };
-    labels[n - keep..].join(".")
+    match psl::domain_str(&host) {
+        Some(domain) => domain.to_string(),
+        None => host,
+    }
 }
 
 #[cfg(test)]
@@ -110,6 +105,58 @@ mod tests {
         );
         assert_eq!(registrable_domain("example.co.uk"), "example.co.uk");
         assert_eq!(registrable_domain("localhost"), "localhost");
+    }
+
+    #[test]
+    fn shared_hosting_and_odd_suffixes_keep_operators_apart() {
+        // Real mirror names from the Arch list and common multi-tenant services.
+        assert_eq!(registrable_domain("ftp.tsukuba.wide.ad.jp"), "wide.ad.jp");
+        assert_ne!(
+            registrable_domain("ftp.tsukuba.wide.ad.jp"),
+            registrable_domain("ftp.other.ad.jp")
+        );
+        assert_ne!(
+            registrable_domain("alice.github.io"),
+            registrable_domain("bob.github.io")
+        );
+        assert_ne!(
+            registrable_domain("d111.cloudfront.net"),
+            registrable_domain("d222.cloudfront.net")
+        );
+        assert_ne!(
+            registrable_domain("a.pages.dev"),
+            registrable_domain("b.pages.dev")
+        );
+        assert_eq!(registrable_domain("x.example.gen.tr"), "example.gen.tr");
+        assert_eq!(registrable_domain("a.b.example.me.uk"), "example.me.uk");
+        assert_eq!(registrable_domain("mirror.sg.gs"), "sg.gs");
+    }
+
+    #[test]
+    fn an_ip_address_is_its_own_operator() {
+        assert_eq!(registrable_domain("10.0.1.5"), "10.0.1.5");
+        assert_ne!(
+            registrable_domain("10.0.1.5"),
+            registrable_domain("192.168.1.5")
+        );
+        assert_eq!(registrable_domain("[2001:db8::1]"), "[2001:db8::1]");
+        assert_eq!(registrable_domain("2001:db8::1"), "2001:db8::1");
+    }
+
+    #[test]
+    fn a_hostile_host_name_cannot_panic_the_lookup() {
+        for host in [
+            "",
+            ".",
+            "..",
+            "a..b",
+            "-",
+            "xn--",
+            "\u{202e}.com",
+            "a.b.c.d.e.f.g.h",
+        ] {
+            let _ = registrable_domain(host);
+        }
     }
 
     #[test]

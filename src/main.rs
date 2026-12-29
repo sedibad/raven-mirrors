@@ -15,11 +15,15 @@ mod history;
 mod mirror;
 mod net;
 mod output;
+mod profile;
 mod report;
 mod score;
+#[cfg(test)]
+mod smoke;
 mod speed;
 mod targets;
 mod tools;
+mod trust;
 mod ui;
 mod verify;
 

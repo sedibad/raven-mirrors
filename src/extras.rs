@@ -88,7 +88,10 @@ pub struct Run<'a> {
     pub target: &'a str,
     pub started: SystemTime,
     pub duration: Duration,
+    /// Listed by the sources, before any filter.
     pub loaded: usize,
+    /// Left after the filters, the mirrors that were speed tested.
+    pub filtered: usize,
     pub tested: usize,
     pub kept: &'a [(Sample, Option<f64>)],
     pub dropped: &'a [Sample],
@@ -124,7 +127,7 @@ pub fn build_report(run: &Run<'_>) -> Report {
     Report::new(run.target, run.started, run.duration)
         .with_counts(Counts {
             loaded: run.loaded,
-            filtered: run.loaded,
+            filtered: run.filtered,
             tested: run.tested,
             verified: run.kept.len(),
             output: run.output.min(run.kept.len()),

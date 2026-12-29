@@ -1,6 +1,6 @@
 [package]
 name = "raven-mirrors"
-version = "0.3.4"
+version = "0.3.6"
 edition = "2024"
 rust-version = "1.100"
 description = "Fast, verified mirror ranking for Arch-based distros and OpenBSD"
@@ -30,6 +30,7 @@ toml = "1.2.3"
 clap_complete = "4.6.12"
 clap_mangen = "0.3.4"
 lzma-rust2 = { version = "0.26.1", default-features = false, features = ["std", "xz"] }
+psl = "2.1.284"
 
 [lints.rust]
 unsafe_code = "forbid"

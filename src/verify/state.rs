@@ -45,7 +45,7 @@ pub async fn latest(
     o: &Options,
     console: &Console,
 ) -> Result<Vec<Mirror>> {
-    let client = http::client(&o.protocols, true)?;
+    let client = http::client_for(o, true)?;
     let slots = Arc::new(Semaphore::new(check.concurrency));
     let timeout = Duration::from_millis(check.timeout_ms);
     let mut tasks = JoinSet::new();

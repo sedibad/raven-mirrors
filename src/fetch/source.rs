@@ -4,6 +4,7 @@ use crate::cli::Options;
 use crate::console::Console;
 use crate::error::{Error, Result};
 use crate::mirror::Mirror;
+use crate::profile::Profile;
 use crate::targets::Plan;
 use std::io::Read;
 use std::time::Duration;
@@ -13,20 +14,15 @@ const LIMIT: usize = 16 << 20;
 async fn read(
     source: &str,
     plan: &Plan,
+    profile: Profile,
     client: &reqwest::Client,
     console: &Console,
 ) -> std::result::Result<String, String> {
     let bytes = if source.contains("://") {
-        let timeout = Duration::from_millis(plan.common.fetch_mirrors_timeout);
-        retry::get(
-            client,
-            source,
-            LIMIT,
-            timeout,
-            plan.common.fetch_mirrors_attempts,
-            console,
-        )
-        .await?
+        let (floor_ms, floor_attempts) = profile.list_fetch_floor();
+        let timeout = Duration::from_millis(plan.common.fetch_mirrors_timeout.max(floor_ms));
+        let attempts = plan.common.fetch_mirrors_attempts.max(floor_attempts);
+        retry::get(client, source, LIMIT, timeout, attempts, console).await?
     } else {
         let mut bytes = Vec::new();
         let file = std::fs::File::open(source).map_err(|e| e.to_string())?;
@@ -43,12 +39,12 @@ async fn read(
 }
 
 pub async fn load(plan: &Plan, options: &Options, console: &Console) -> Result<Vec<Mirror>> {
-    let client = http::client(&options.protocols, true)?;
+    let client = http::client_for(options, true)?;
     let mut mirrors = Vec::new();
     let mut failures = Vec::new();
     for source in &plan.sources {
         let remote = source.contains("://") && !options.no_cache;
-        let fresh = read(source, plan, &client, console)
+        let fresh = read(source, plan, options.profile, &client, console)
             .await
             .and_then(|text| (plan.parse)(&text).map(|found| (text, found)));
         match fresh {

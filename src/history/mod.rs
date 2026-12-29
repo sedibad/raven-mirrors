@@ -1,7 +1,7 @@
 //! Persistent per-mirror run history with a decayed reliability score.
 #![allow(unused_imports)]
 
-mod migrate;
+pub(crate) mod migrate;
 mod model;
 mod paths;
 mod storage;

@@ -442,3 +442,98 @@ fn probe_explains_a_local_mirror() {
     let (ok, _) = run(&["probe", "ftp://example.org/"], "");
     assert!(!ok);
 }
+
+#[test]
+fn profiles_are_known_by_name_and_unknown_ones_are_refused() {
+    let (ok, out) = run(&["--help"], "");
+    assert!(ok, "{out}");
+    assert!(out.contains("--profile"), "{out}");
+    let refused = Command::new(env!("CARGO_BIN_EXE_raven-mirrors"))
+        .args(["--profile", "turbo", "arch"])
+        .env("XDG_STATE_HOME", env!("CARGO_TARGET_TMPDIR"))
+        .env("XDG_CONFIG_HOME", env!("CARGO_TARGET_TMPDIR"))
+        .output()
+        .unwrap();
+    assert!(!refused.status.success());
+    let err = String::from_utf8_lossy(&refused.stderr).to_string();
+    for name in ["normal", "fast", "vpn", "weak"] {
+        assert!(err.contains(name), "{err}");
+    }
+}
+
+/// A profile changes timing and concurrency only; the verification result stays the same,
+/// and an option given on the command line still beats the profile.
+#[test]
+fn a_profile_run_gives_the_same_verified_list() {
+    let base = serve();
+    let input = format!("{base}/good/\n{base}/good2/\n{base}/stale/\n{base}/broken/\n");
+    for profile in ["fast", "vpn", "weak"] {
+        let (ok, out) = run(
+            &[
+                "--profile",
+                profile,
+                "--concurrency",
+                "2",
+                "--protocol",
+                "http",
+                "--allow-root",
+                "--disable-comments",
+                "stdin",
+                "--path-to-test",
+                "t.files",
+                "--path-to-verify",
+                "t.db",
+                "--output-prefix",
+                "Server = ",
+            ],
+            &input,
+        );
+        assert!(ok, "{profile}: {out}");
+        let mut lines: Vec<&str> = out.lines().collect();
+        lines.sort_unstable();
+        assert_eq!(
+            lines,
+            [
+                format!("Server = {base}/good/"),
+                format!("Server = {base}/good2/")
+            ],
+            "{profile}"
+        );
+    }
+}
+
+/// `loaded` counts what the sources listed, `filtered` what the filters left.
+#[test]
+fn the_report_tells_loaded_from_filtered() {
+    let base = serve();
+    let dir = tempfile::tempdir().unwrap();
+    let report = dir.path().join("report.json");
+    // Six lines, one of them listed twice: five distinct mirrors survive the filters.
+    let input = format!(
+        "{base}/good/\n{base}/good/\n{base}/good2/\n{base}/stale/\n{base}/broken/\n{base}/missing/\n"
+    );
+    let (ok, out) = run(
+        &[
+            "--protocol",
+            "http",
+            "--allow-root",
+            "--disable-comments",
+            "--report",
+            "json",
+            "--report-file",
+            report.to_str().unwrap(),
+            "stdin",
+            "--path-to-test",
+            "t.files",
+            "--path-to-verify",
+            "t.db",
+            "--output-prefix",
+            "Server = ",
+        ],
+        &input,
+    );
+    assert!(ok, "{out}");
+    let json = std::fs::read_to_string(&report).unwrap();
+    assert!(json.contains("\"loaded\": 6"), "{json}");
+    assert!(json.contains("\"filtered\": 5"), "{json}");
+}

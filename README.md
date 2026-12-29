@@ -42,6 +42,27 @@ sudo raven-mirrors timer arch --output /etc/pacman.d/mirrorlist
 sudo systemctl daemon-reload && sudo systemctl enable --now raven-mirrors.timer
 ```
 
+## Profiles
+
+The defaults suit an ordinary connection. On a VPN or a weak line the same
+settings make many healthy mirrors look dead (too many parallel tests, too
+little time to download enough bytes), so pick a profile:
+
+```sh
+raven-mirrors --profile vpn arch     # fewer parallel tests, more time per mirror
+raven-mirrors --profile weak arch    # even gentler, for a bad or unstable line
+raven-mirrors --profile fast arch    # good line: strict, drops slow mirrors early
+```
+
+`normal` is the default. A profile only fills in settings you did not choose:
+the command line wins, then environment variables, then the config file, then
+the profile (`RAVEN_MIRRORS_PROFILE` sets it for a service or timer). A profile also gives the database download for verification more time
+(90 s for `vpn`, 240 s for `weak`, 30 s otherwise) and raises, never lowers, the time and
+attempts for fetching the mirror list. If more
+than 30% of the tests fail or are too slow, the run says so and suggests a
+gentler profile. A VPN also measures the path through the VPN, not your own line,
+so rank without it when you can and keep the VPN for downloading.
+
 ## How it ranks
 
 1. Load the mirror list, filter by protocol and country, drop duplicates.

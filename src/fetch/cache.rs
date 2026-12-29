@@ -1,8 +1,11 @@
 //! Last good copy of each mirror list, used when its source is down.
+use crate::trust::{running_as_root, trusted_path};
 use std::path::PathBuf;
 use std::time::Duration;
 
 const MAX_AGE: Duration = Duration::from_secs(2 * 24 * 3600);
+/// Same ceiling as a list fetched over the network.
+const MAX_BYTES: u64 = 16 << 20;
 
 /// FNV-1a: a stable file name for a source string.
 fn key(target: &str, source: &str) -> String {
@@ -29,13 +32,15 @@ pub fn store(target: &str, source: &str, text: &str) {
 }
 
 pub fn load(target: &str, source: &str) -> Option<String> {
-    let path = dir()?.join(key(target, source));
-    let age = std::fs::metadata(&path)
-        .ok()?
-        .modified()
-        .ok()?
-        .elapsed()
-        .ok()?;
+    let as_root = running_as_root();
+    let dir = dir()?;
+    trusted_path(&dir, true, as_root)?;
+    let path = dir.join(key(target, source));
+    let meta = trusted_path(&path, false, as_root)?;
+    if meta.len() > MAX_BYTES {
+        return None;
+    }
+    let age = meta.modified().ok()?.elapsed().ok()?;
     if age > MAX_AGE {
         return None;
     }

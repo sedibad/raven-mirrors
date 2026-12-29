@@ -26,13 +26,15 @@ fn from_stdin(plan: &Plan) -> Result<Vec<Mirror>> {
     (plan.parse)(&text).map_err(Error::Source)
 }
 
-async fn gather(plan: &Plan, o: &Options, console: &Console) -> Result<Vec<Mirror>> {
+/// The usable mirrors, and how many the sources listed before any filter.
+async fn gather(plan: &Plan, o: &Options, console: &Console) -> Result<(Vec<Mirror>, usize)> {
     let mut mirrors = if plan.sources.is_empty() {
         from_stdin(plan)?
     } else {
         source::load(plan, o, console).await?
     };
-    console.comment(format!("LOADED: {}", mirrors.len()));
+    let listed = mirrors.len();
+    console.comment(format!("LOADED: {listed}"));
     filter::protocol::apply(&mut mirrors, o);
     // Country before dedup, so an excluded duplicate cannot hide an allowed one.
     filter::country::apply(&mut mirrors, o);
@@ -44,7 +46,7 @@ async fn gather(plan: &Plan, o: &Options, console: &Console) -> Result<Vec<Mirro
     if mirrors.is_empty() {
         return Err(Error::NoMirrors);
     }
-    Ok(mirrors)
+    Ok((mirrors, listed))
 }
 
 pub async fn run(cli: Cli) -> Result<()> {
@@ -81,9 +83,9 @@ pub async fn run(cli: Cli) -> Result<()> {
         plan.name
     ));
     let started = std::time::SystemTime::now();
-    let mirrors = gather(&plan, &o, &console).await?;
-    let loaded = mirrors.len();
-    let client = http::client(&o.protocols, false)?;
+    let (mirrors, loaded) = gather(&plan, &o, &console).await?;
+    let filtered = mirrors.len();
+    let client = http::client_for(&o, false)?;
     let ranked = stages::run(
         mirrors.clone(),
         client,
@@ -180,6 +182,7 @@ pub async fn run(cli: Cli) -> Result<()> {
         started,
         duration: started.elapsed().unwrap_or_default(),
         loaded,
+        filtered,
         tested: tested.len(),
         kept: &scored,
         dropped: &failed,

@@ -1,3 +1,4 @@
+use crate::profile::Profile;
 use crate::targets::Command;
 use clap::{Parser, ValueEnum};
 
@@ -55,6 +56,14 @@ pub struct Options {
         default_value = "https"
     )]
     pub protocols: Vec<Protocol>,
+    /// Settings for the kind of network: normal, fast, vpn or weak. Options you set yourself win.
+    #[arg(
+        long,
+        env = "RAVEN_MIRRORS_PROFILE",
+        value_enum,
+        default_value_t = Profile::Normal
+    )]
+    pub profile: Profile,
     /// Connect and header timeout per mirror, ms
     #[arg(long, env = "RAVEN_MIRRORS_PER_MIRROR_TIMEOUT", default_value_t = 3000)]
     pub per_mirror_timeout: u64,

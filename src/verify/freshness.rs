@@ -27,6 +27,8 @@ struct Ctx {
     reference: Option<Vec<Package>>,
     /// Share of reference packages that may be missing or older, 0 to 1. Zero is off.
     max_package_lag: f64,
+    /// Total time allowed to download one database; longer on a slow network.
+    deadline: Duration,
 }
 
 /// A database that passed every check, with what the signature said.
@@ -52,9 +54,10 @@ fn sig_url(url: &str) -> Option<String> {
 async fn download(
     client: &reqwest::Client,
     url: &str,
+    deadline: Duration,
     console: &Console,
 ) -> std::result::Result<Vec<u8>, String> {
-    retry::get(client, url, LIMIT, Duration::from_secs(30), 2, console).await
+    retry::get(client, url, LIMIT, deadline, 2, console).await
 }
 
 /// Downloads one mirror's database and runs all checks on it.
@@ -64,7 +67,7 @@ async fn check(
     ctx: Arc<Ctx>,
 ) -> std::result::Result<Checked, String> {
     let quiet = Console::new("", false, false);
-    let data = download(client, url, &quiet).await?;
+    let data = download(client, url, ctx.deadline, &quiet).await?;
     let sig = match (&ctx.verifier, sig_url(url)) {
         (Some(_), Some(sig)) => {
             retry::get(client, &sig, SIG_LIMIT, Duration::from_secs(10), 1, &quiet)
@@ -114,7 +117,7 @@ async fn reference(
     console: &Console,
 ) -> Option<(Info, Option<Vec<Package>>)> {
     let path = plan.paths.verify.as_deref()?;
-    let client = http::client(&[Protocol::Https], true).ok()?;
+    let client = http::client_with(&[Protocol::Https], true, http::waits(o)).ok()?;
     let bases = o
         .reference
         .clone()
@@ -123,16 +126,17 @@ async fn reference(
         let Some(url) = parse_base(&base).and_then(|b| join(&b, path)) else {
             continue;
         };
-        let loaded = match download(&client, url.as_str(), console).await {
-            Ok(data) => tokio::task::spawn_blocking(move || {
-                database::inspect(&data, now())
-                    .map(|info| (info, versions::read_database(&data).ok()))
-            })
-            .await
-            .map_err(|e| e.to_string())
-            .and_then(|r| r),
-            Err(e) => Err(e),
-        };
+        let loaded =
+            match download(&client, url.as_str(), o.profile.verify_timeout(), console).await {
+                Ok(data) => tokio::task::spawn_blocking(move || {
+                    database::inspect(&data, now())
+                        .map(|info| (info, versions::read_database(&data).ok()))
+                })
+                .await
+                .map_err(|e| e.to_string())
+                .and_then(|r| r),
+                Err(e) => Err(e),
+            };
         match loaded {
             Ok((info, packages)) => {
                 console.comment(format!("REFERENCE {url}: {} packages", info.packages));
@@ -207,7 +211,7 @@ pub async fn filter(
     o: &Options,
     console: &Console,
 ) -> Result<Verified> {
-    let client = http::client(&o.protocols, true)?;
+    let client = http::client_for(o, true)?;
     let (trusted, reference_packages) = match reference(plan, o, console).await {
         Some((info, packages)) => (Some(info), packages),
         None => (None, None),
@@ -230,6 +234,7 @@ pub async fn filter(
         mode: o.signatures,
         reference: reference_packages,
         max_package_lag: f64::from(o.max_package_lag) / 100.0,
+        deadline: o.profile.verify_timeout(),
     });
     if trusted.is_none() {
         if o.strict_reference {
@@ -409,6 +414,7 @@ mod tests {
                 mode: SignatureMode::Off,
                 reference: Some(reference.clone()),
                 max_package_lag: lag,
+                deadline: Duration::from_secs(30),
             })
         };
         let client = reqwest::Client::new();

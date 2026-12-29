@@ -4,8 +4,10 @@ use super::{cdn, select};
 use crate::cli::Options;
 use crate::console::Console;
 use crate::mirror::Mirror;
+use crate::profile::Profile;
 use std::collections::HashSet;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
 
@@ -16,6 +18,32 @@ struct Runner {
     console: Arc<Console>,
     /// Mirrors that failed to connect, for one more gentle try at the end.
     lost: Arc<std::sync::Mutex<Vec<Mirror>>>,
+    /// How many probes ran and how many of them point at the network, not the mirror.
+    tally: Arc<Tally>,
+}
+
+#[derive(Default)]
+struct Tally {
+    tried: AtomicUsize,
+    trouble: AtomicUsize,
+}
+
+/// Fewer probes than this say nothing about the network.
+const TALLY_MIN_PROBES: usize = 20;
+
+/// True when enough probes failed to connect, broke or were too slow to measure,
+/// which points at the connection (a VPN, a weak line) rather than at the mirrors.
+fn network_looks_strained(tried: usize, trouble: usize) -> bool {
+    tried >= TALLY_MIN_PROBES && trouble * 10 >= tried * 3
+}
+
+/// Which profile to suggest, if any, once the network looks strained.
+fn suggested_profile(current: Profile) -> Option<&'static str> {
+    match current {
+        Profile::Normal | Profile::Fast => Some("--profile vpn OR --profile weak"),
+        Profile::Vpn => Some("--profile weak"),
+        Profile::Weak => None,
+    }
 }
 
 /// Most mirrors given a second chance, so a dead network cannot stall the run.
@@ -62,6 +90,13 @@ impl Runner {
             ),
         }
         self.console.tick();
+        self.tally.tried.fetch_add(1, Ordering::Relaxed);
+        if matches!(
+            result,
+            Err(Failure::Connect | Failure::Download | Failure::TooSmall)
+        ) {
+            self.tally.trouble.fetch_add(1, Ordering::Relaxed);
+        }
         if matches!(result, Err(Failure::Connect))
             && let Ok(mut lost) = self.lost.lock()
         {
@@ -259,6 +294,7 @@ pub async fn run(
         options,
         console,
         lost: Arc::default(),
+        tally: Arc::default(),
     };
     let labeled = mirrors.iter().filter(|m| m.country.is_some()).count();
     let (mut queues, unlabeled) = select::build(mirrors);
@@ -345,12 +381,36 @@ pub async fn run(
     let retried = runner.second_chance(&samples).await;
     samples.extend(retried);
     by_speed(&mut samples);
+    let tried = runner.tally.tried.load(Ordering::Relaxed);
+    let trouble = runner.tally.trouble.load(Ordering::Relaxed);
+    if network_looks_strained(tried, trouble)
+        && let Some(advice) = suggested_profile(o.profile)
+    {
+        runner.console.comment(format!(
+            "{trouble} OF {tried} TESTS FAILED OR WERE TOO SLOW, THE NETWORK OR A VPN MAY BE THE CAUSE, TRY {advice}"
+        ));
+    }
     retest(&runner, samples).await
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_strained_network_needs_enough_probes_and_enough_trouble() {
+        assert!(!network_looks_strained(10, 10), "too few probes to tell");
+        assert!(!network_looks_strained(100, 29));
+        assert!(network_looks_strained(100, 30));
+        assert!(network_looks_strained(20, 20));
+    }
+
+    #[test]
+    fn advice_moves_towards_gentler_profiles_and_stops_at_weak() {
+        assert!(suggested_profile(Profile::Normal).is_some_and(|a| a.contains("vpn")));
+        assert_eq!(suggested_profile(Profile::Vpn), Some("--profile weak"));
+        assert_eq!(suggested_profile(Profile::Weak), None);
+    }
 
     #[test]
     fn second_chance_skips_duplicates_and_mirrors_that_have_a_result() {
